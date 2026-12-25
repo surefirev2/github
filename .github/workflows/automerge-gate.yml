@@ -15,7 +15,9 @@ jobs:
   gate:
     name: automerge-gate/all-passed
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The gate polls until every check finishes, so this must exceed the
+    # slowest target repo CI (math_spike2: up to ~35m observed).
+    timeout-minutes: 60
     permissions:
       checks: read
       pull-requests: read
@@ -28,5 +30,6 @@ jobs:
             [
               { "name": "dependabot-automerge" },
               { "name": "Validate PR titles" },
-              { "name": "OpenLore review" }
+              { "name": "OpenLore review" },
+              { "name": "Kody Code Review" }
             ]
