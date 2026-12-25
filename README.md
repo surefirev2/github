@@ -111,7 +111,7 @@ anything.
 ### Optional hardening
 
 - Prefer `client-id` over deprecated `app-id` in `create-github-app-token` (workflow warns today).
-- Keep Dependabot/Renovate pin bumps for `pkgdeps/automerge-gate@v5.0.0` on this hub only.
+- Keep Dependabot/Renovate pin bumps for `pkgdeps/automerge-gate@v5.1.0` on this hub only.
 
 ## Evaluation checklist (barn-league automerge-gate)
 
