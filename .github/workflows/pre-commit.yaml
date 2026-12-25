@@ -1,5 +1,4 @@
-# Hub hygiene + semantic PR titles. OpenLore analyze/enforce lives in
-# openlore-ci.yml (syncable). automerge-gate/all-passed waits for both.
+# Hub hygiene + semantic PR titles. automerge-gate/all-passed waits for it.
 name: pre-commit
 
 on:
@@ -39,13 +38,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: '24'
-
       - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
-        env:
-          SKIP: openlore-enforce
 
   ci-success:
     name: CI Success

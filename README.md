@@ -3,10 +3,6 @@
 Org automation hub for distributing shared GitHub Actions workflows via
 [`surefirev2/repo-sync-action`](https://github.com/surefirev2/repo-sync-action).
 
-This repo is also the **reference OpenLore install**: local pre-commit hooks,
-SHA-pinned Actions, and advisory OpenLore analyze/enforce/review — the same
-shape application repos should use.
-
 ## How changes ship
 
 1. Open a **PR against this hub** (`surefirev2/github`).
@@ -30,30 +26,26 @@ Not template-synced; one scheduled job covers the org.
 
 See [docs/onboarding.md](docs/onboarding.md) and `.cursor/rules/repo-onboarding.mdc`.
 
-Three-PR pattern:
+Two-PR pattern:
 
 | # | Repo | What |
 |---|------|------|
 | 1 | `terraform-github` | `variables.tf` key/name + `moved` block + `branch_protection_status_checks` |
-| 2 | `github` (this hub) | `.github/template-sync.yml` — add repo to `repositories:` + `repo_include_paths:` |
-| 3 | Target repo | `.pre-commit-config.yaml` — add `surefirev2/github` parent + `openlore-preflight` hook |
+| 2 | `github` (this hub) | `.github/template-sync.yml` — add repo to `repositories:` |
 
-Merge order: 1, 2, 3. PR #2 cascades workflows asynchronously.
+Merge order: 1, 2. PR #2 cascades workflows asynchronously.
 
 Helper: `scripts/onboard-repo.sh <repo-name>` (run from this checkout).
 
 ## Local setup
 
-Requires **Node.js 22.13+** (`node:sqlite`) and Python 3.12+ with
+Requires Python 3.12+ with
 [`pre-commit`](https://pre-commit.com/).
 
 ```bash
-make init    # pre-commit install && openlore@3.2.0 install --preset full
+make init    # pre-commit install
 make check   # pre-commit run --all-files
 ```
-
-`make init` wires Cursor / `AGENTS.md` managed OpenLore blocks and builds the
-local index (gitignored). Confirm with `openlore@3.2.0 doctor`.
 
 Do not skip hooks with `git commit --no-verify`.
 
@@ -62,16 +54,8 @@ Do not skip hooks with `git commit --no-verify`.
 || Workflow | Role | Merge gate |
 |----------|------|------------|
 | `pre-commit.yaml` | YAML/actionlint, semantic PR titles, **CI Success** | required |
-| `openlore-ci.yml` | `openlore analyze` + `enforce` (advisory findings) | required |
-| `openlore-review.yml` | sticky structural PR comment | advisory (ignored by automerge-gate) |
-| `pre-commit-upstream-required.yml` | downstream must opt into hub pre-commit hooks | required on opted-in targets |
 | `automerge-gate.yml` | `automerge-gate/all-passed` waits for required checks | required |
 | `sync.yaml` | template-sync to downstream repos via PR | not a quality gate |
-
-OpenLore **freshness** is enforced by the `openlore-preflight` **pre-commit** hook
-(published from this repo). The synced GHA only checks that downstream
-`.pre-commit-config.yaml` includes a parent call to this hub — it never
-overwrites that file.
 
 Actions are pinned to immutable commit SHAs. Dependabot proposes weekly SHA bumps.
 
@@ -82,43 +66,13 @@ default branch.
 
 | Path | Targets |
 |------|---------|
-| `.github/workflows/openlore-review.yml` | custos, math-desktop, math_spike2, Meadowkin, revive, surefire-dms, terraform-cloudflare-surefire |
-| `.github/workflows/openlore-ci.yml` | same |
-| `.github/openlore-config.json` | same (CI fallback; does not overwrite `.openlore/config.json`) |
-| `.cursor/rules/openlore.mdc` | same |
-| `docs/openlore.md` | same (tune include/exclude — required for fast preflight) |
-| `.github/workflows/automerge-gate.yml` | same |
-| `.github/workflows/pre-commit-upstream-required.yml` | math-desktop, math_spike2, Meadowkin, revive, surefire-dms, terraform-cloudflare-surefire |
+| `.github/workflows/automerge-gate.yml` | custos, math-desktop, math_spike2, Meadowkin, revive, surefire-dms, terraform-cloudflare-surefire |
 
 **Never synced:** `.pre-commit-config.yaml`, `AGENTS.md`, `CLAUDE.md`,
-`.cursorrules`, `.openlore/config.json`, the OpenLore analysis tree.
-The shareable `.openlore/index-bundle.olbundle` is per-repo (commit it locally).
+`.cursorrules`.
 
-### Downstream opt-in (parent pre-commit call)
-
-Keep your unique hooks. Add:
-
-```yaml
-  - repo: https://github.com/surefirev2/github
-    rev: <pin a hub commit SHA or tag that has .pre-commit-hooks.yaml>
-    hooks:
-      - id: openlore-preflight
-```
-
-Commit `.openlore/config.json` + `.openlore/index-bundle.olbundle` and refresh with
-`make openlore/refresh` (or `openlore@3.2.0 analyze --no-embed && openlore export bundle`)
-after in-graph changes. **Tune `includePatterns` / `excludePatterns` / `maxFiles`
-before a full rebuild** — see the synced [`docs/openlore.md`](docs/openlore.md);
-untuned trees make preflight re-analyze painfully slow on every commit.
-
-**First-time sync targets:** Template Sync cannot edit `.pre-commit-config.yaml`.
-Add the parent `openlore-preflight` call on the sync PR (see
-[`docs/openlore.md`](docs/openlore.md)#first-sync-bootstrap-required-before-merge)
-or `pre-commit-upstream-required` / automerge-gate stay red.
-
-After a sync PR lands, each application repo should run `openlore@3.2.0 install`
-once locally. Repos that use Husky should not install OpenLore's `.git/hooks`
-pre-commit.
+Keep at least one entry in `include_paths`. If it is empty, `repo-sync-action`
+syncs every tracked file in this repo.
 
 ## GitHub App setup (manual)
 

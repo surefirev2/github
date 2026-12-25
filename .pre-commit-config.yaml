@@ -27,25 +27,3 @@ repos:
     rev: v1.7.12
     hooks:
       - id: actionlint
-
-  - repo: local
-    hooks:
-      - id: openlore-preflight
-        name: OpenLore graph freshness
-        entry: scripts/openlore-preflight.sh
-        language: script
-        pass_filenames: false
-        # Only run when files that affect the OpenLore graph change — skip docs, demos,
-        # and other non-indexed changes to keep commits fast. Excludes .pre-commit-config.yaml
-        # so updating this config doesn't trigger the hook on itself.
-        files: |
-          ^(Makefile|package\.json|package-lock\.json|uv\.lock|
-            \.openlore/config\.json|\.openlore/index-bundle\.olbundle|scripts/.*\.sh|
-            .github/workflows/openlore.*\.yml|\.github/openlore-config\.json)$
-
-      - id: openlore-enforce
-        name: openlore enforce
-        entry: openlore enforce --hook
-        language: system
-        pass_filenames: false
-        files: \\.(ya?ml|md|json)$

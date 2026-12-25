@@ -18,17 +18,10 @@ fi
 cd /tmp/github
 
 # Add to repositories list in .github/template-sync.yml
-if ! grep -q "^- $REPO\$" .github/template-sync.yml; then
+if ! grep -q "^  - $REPO\$" .github/template-sync.yml; then
   # Insert before the include_paths line
   sed -i "/^include_paths:/i\\  - $REPO" .github/template-sync.yml
   echo "Added $REPO to template-sync repositories list"
-fi
-
-# Add to repo_include_paths
-if ! grep -q "^  $REPO:" .github/template-sync.yml; then
-  # Append before exclude_paths
-  sed -i "/^exclude_paths:/i\\  $REPO:\\n    - .github/workflows/automerge-gate.yml\\n    - .github/workflows/pre-commit-upstream-required.yml\\n" .github/template-sync.yml
-  echo "Added $REPO to repo_include_paths"
 fi
 
 echo ""
