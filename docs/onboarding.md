@@ -4,9 +4,6 @@ A `surefirev2` GitHub repository is "fully onboarded" when it has all of:
 
 1. **Branch protection** on `main` requiring `automerge-gate/all-passed`
 2. **automerge-gate** GitHub Actions workflow
-3. **OpenLore CI** workflow (analyze + enforce, advisory)
-4. **OpenLore review** workflow (sticky PR comment)
-5. **pre-commit upstream required** workflow + `.pre-commit-config.yaml` opt-in
 
 This guide covers both **new** repos (added to `terraform-github` for the first time)
 and **renamed** repos (already in `terraform-github`, changing name).
@@ -29,9 +26,9 @@ gh api repos/surefirev2/<repo>/actions/workflows --jq '.workflows[].name'
 
 ---
 
-## Three-PR pattern
+## Two-PR pattern
 
-Every rename or onboarding needs three PRs. Do them in this order.
+Every rename or onboarding needs two PRs. Do them in this order.
 
 ### PR 1 — `terraform-github` (branch protection + rename)
 
@@ -70,39 +67,12 @@ The hub `surefirev2/github` distributes workflows via `surefirev2/repo-sync-acti
 1. Clone `surefirev2/github` to `/tmp/github`
 2. Edit `.github/template-sync.yml`:
    - Add the repo to `repositories:` list
-   - Add the repo to `repo_include_paths:` with at minimum:
-     - `.github/workflows/automerge-gate.yml`
-     - `.github/workflows/pre-commit-upstream-required.yml`
-   - `include_paths` (synced to all targets) already covers:
-     - `.github/workflows/openlore-ci.yml`
-     - `.github/workflows/openlore-review.yml`
-     - `.github/openlore-config.json`
-     - `scripts/check-pre-commit-upstream-required.py`
-     - `scripts/resolve-openlore-config.sh`
-     - `docs/openlore.md`
+   - `include_paths` (synced to all targets) already covers
+     `.github/workflows/automerge-gate.yml`
 3. Commit and push to a branch, open PR against `main`
 4. **Merge → next hub push cascades the workflows into the target repo**
 
 You can also run `scripts/onboard-repo.sh <repo-name>` from the hub checkout to automate steps 2-3.
-
-### PR 3 — Target repo (pre-commit opt-in)
-
-The target repo must opt into `surefirev2/github` hooks.
-
-In the target repo's `.pre-commit-config.yaml`, add:
-
-```yaml
-  - repo: https://github.com/surefirev2/github
-    rev: <pin to a hub commit SHA with .pre-commit-hooks.yaml>
-    hooks:
-      - id: openlore-preflight
-```
-
-The hub commit SHA must be a commit on `main` that contains `.pre-commit-hooks.yaml`.
-
-Get it: `gh api repos/surefirev2/github/commits/main --jq '.sha'`
-
-Also add `.github/openlore-config.json` (copy from hub — it's the fallback config).
 
 ---
 
@@ -164,4 +134,4 @@ Expected:
 gh api repos/surefirev2/<repo>/actions/workflows --jq '.workflows[].name'
 ```
 
-Expected: automerge-gate, openlore-ci, openlore-review, pre-commit-upstream-required
+Expected: automerge-gate
